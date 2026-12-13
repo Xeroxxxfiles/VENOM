@@ -1,0 +1,78 @@
+{
+  "title": "Single-source content automation: one brief, three deliverables",
+  "summary": "Teams lose hours rewriting the same technical findings for engineers, managers and social channels. Treat the finished report as the single source of truth, capture its facts once in a structured brief, and render an operator playbook, an executive brief and a five-post launch thread from it in one run.",
+  "context": "Every finished technical report (a post-mortem, a migration write-up, a design review) is followed by the same chores: a procedure for the engineers who will repeat it, a summary for the managers who fund it, and a post that tells everyone else it exists. Each is usually written by hand, by the person who least wants to write it.",
+  "problem": "The same information is reformatted manually for each stakeholder. Engineering needs steps, management needs value and risk, social channels need a narrative. The rewriting takes hours per report, the versions drift apart, and figures get rounded up as they travel.",
+  "solution": "Decouple the content layer (the facts) from the presentation layer (the output format). A JSON schema captures context, procedure, constraints, claims with their evidence, and the audiences for this case. Each output format is a separate, reusable spec. A prompt chain extracts the brief from the finished report, renders every format from the same brief in parallel, and checks each output against the brief before anyone publishes it.",
+  "procedure": [
+    {
+      "step": "Finish the technical report",
+      "detail": "Start from a completed document, such as a post-mortem. The chain repeats facts; it does not discover them.",
+      "owner": "Report author"
+    },
+    {
+      "step": "Extract the source brief",
+      "detail": "Run `venom extract report.md -o brief.json`. The brief follows `venom/source-brief.schema.json`.",
+      "owner": "Report author"
+    },
+    {
+      "step": "Review the brief",
+      "detail": "Correct facts and claim statuses in `brief.json`. A claim is verified only if its evidence field names where the figure comes from. Every output repeats this file, so this is the step that needs a human.",
+      "owner": "Report author"
+    },
+    {
+      "step": "Render all formats",
+      "detail": "Run `venom render brief.json -o out/`. The playbook, executive brief and launch thread are generated in parallel from the same brief.",
+      "owner": "Report author"
+    },
+    {
+      "step": "Check and repair",
+      "detail": "Each output is linted for structure, length, figures that are not in the brief, and unverified figures stated as fact. Failures get one automatic repair round; anything still failing is listed and the command exits non-zero. Re-check edited files with `venom lint brief.json out/`.",
+      "owner": "Report author"
+    },
+    {
+      "step": "Edit and publish",
+      "detail": "Read every output before it ships. Change facts in the brief and re-render, rather than editing figures in one output.",
+      "owner": "Report author"
+    }
+  ],
+  "constraints": [
+    "The brief is the only source of truth: outputs may not introduce figures, names or results that are not in it.",
+    "Formats are added as new spec files in `venom/formats/`; the brief schema does not change per channel.",
+    "Rendering needs Claude API access: `ant auth login` or `ANTHROPIC_API_KEY`."
+  ],
+  "risks": [
+    "A wrong fact in the brief is repeated in every output at once. The brief review step is the control.",
+    "The 70% figure has not been measured. Presenting it as a result to executives or in public would overstate the case.",
+    "Generated text still needs a human read before publishing; the lint catches structure and unsourced figures, not tone or judgement."
+  ],
+  "claims": [
+    {
+      "statement": "Adopting this pattern reduces documentation lifecycle overhead by about 70%.",
+      "metric": "70%",
+      "status": "unverified"
+    },
+    {
+      "statement": "Engineers spend their time on architectural decisions instead of rewriting the same material for each channel.",
+      "status": "unverified"
+    }
+  ],
+  "audiences": [
+    {
+      "id": "operators",
+      "who": "Engineers who finish a report and have to produce the derivative documents",
+      "cares_about": "exact commands, what to check, and what to do when an output fails"
+    },
+    {
+      "id": "executives",
+      "who": "Engineering managers and directors deciding whether to adopt the pipeline across teams",
+      "cares_about": "hours saved, consistency across channels, and the risk of publishing something wrong"
+    },
+    {
+      "id": "public",
+      "who": "Engineers, tech leads and developer advocates on social channels",
+      "cares_about": "a pattern they can copy this week, stated without hype"
+    }
+  ],
+  "call_to_action": "Take your next completed post-mortem, extract its brief, review it, and render all three formats from it. Define the facts once; stop drafting the same material three times."
+}
