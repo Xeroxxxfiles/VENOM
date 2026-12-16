@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "venom"
+version = "0.1.0"
+description = "Track predictions with a deadline and confidence, then score your accuracy."
+requires-python = ">=3.10"
+
+[project.scripts]
+venom = "venom.cli:main"
+
+[tool.setuptools]
+packages = ["venom"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
